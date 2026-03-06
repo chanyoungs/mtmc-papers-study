@@ -302,20 +302,13 @@ a {
 }
 
 .panel-map,
+.panel-detail,
 .panel-matrix,
 .panel-takeaways,
 .panel-builder,
 .panel-roadmap,
 .panel-cards {
   grid-column: 1 / -1;
-}
-
-.panel-map {
-  grid-column: 1 / 2;
-}
-
-.panel-detail {
-  grid-column: 2 / 3;
 }
 
 .section-heading {
@@ -379,13 +372,14 @@ table,
 
 .landscape-map {
   width: 100%;
-  height: auto;
+  max-width: none;
+  height: 15rem;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
     rgba(7, 9, 14, 0.7);
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 0.8rem;
+  padding: 0.42rem;
 }
 
 .legacy-graph-wrap {
@@ -394,7 +388,25 @@ table,
 }
 
 .legacy-graph {
+  position: relative;
   cursor: default;
+}
+
+.legacy-lane-band {
+  position: absolute;
+  left: 2%;
+  width: 96%;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.legacy-graph-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .legacy-lane {
@@ -422,28 +434,62 @@ table,
   opacity: 0.7;
 }
 
+.lane-label-html {
+  position: absolute;
+  top: 0.55rem;
+  left: 1rem;
+  color: #f7f1e8;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
 .legacy-node-wrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
+  color: #f7f1e8;
 }
 
 .node-label-top {
-  text-anchor: middle;
+  text-align: center;
 }
 
 .map-node {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
   fill: rgba(130, 212, 200, 0.82);
-  stroke: rgba(8, 9, 11, 0.8);
-  stroke-width: 0.4;
+  background: rgba(130, 212, 200, 0.82);
+  border: 1.5px solid rgba(8, 9, 11, 0.8);
   transition: fill 120ms ease, transform 120ms ease;
 }
 
 .legacy-node-wrap:hover .map-node,
+.legacy-node-wrap.active .map-node,
 .map-node.active {
   fill: var(--accent);
+  background: var(--accent);
 }
 
 .node-label {
   pointer-events: none;
+  fill: #f7f1e8;
+  color: #f7f1e8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .legacy-hover-card {
@@ -681,6 +727,354 @@ table,
   color: #f2ede6;
   font-size: 1.02rem;
 }
+
+.architecture-panel {
+  margin-top: 1.15rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012)),
+    rgba(14, 19, 30, 0.78);
+}
+
+.architecture-header,
+.architecture-modal-header,
+.architecture-modal-body {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.architecture-header,
+.architecture-modal-header {
+  align-items: start;
+}
+
+.architecture-header h3,
+.architecture-modal-header h3,
+.architecture-modal-inspector h4 {
+  margin: 0;
+  color: #fff4ed;
+}
+
+.architecture-expand-button,
+.architecture-close-button {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff8f2;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.architecture-expand-button:hover,
+.architecture-close-button:hover {
+  border-color: rgba(255, 132, 80, 0.32);
+  background: rgba(255, 132, 80, 0.12);
+}
+
+.architecture-canvas {
+  position: relative;
+  margin-top: 0.8rem;
+  border-radius: 1rem;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at top, rgba(255, 132, 80, 0.08), transparent 36%),
+    rgba(9, 13, 22, 0.96);
+}
+
+.architecture-canvas.compact {
+  min-height: 25rem;
+}
+
+.architecture-canvas.detailed {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 38rem;
+}
+
+.architecture-g6-surface {
+  width: 100%;
+  height: 100%;
+}
+
+.architecture-g6 .g6-canvas,
+.architecture-g6 .g6-canvas canvas,
+.architecture-g6 .g6-canvas svg {
+  border-radius: inherit;
+}
+
+.architecture-inspector {
+  margin-top: 0.85rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.architecture-inspector-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.architecture-inspector p,
+.architecture-modal-inspector p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.architecture-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(5, 8, 13, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.architecture-modal {
+  width: min(1120px, calc(100vw - 3rem));
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
+  padding: 1.15rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+    rgba(10, 14, 22, 0.98);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.42);
+}
+
+.architecture-modal-body {
+  margin-top: 1rem;
+  min-height: 40rem;
+}
+
+.architecture-modal-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  align-items: stretch;
+}
+
+.architecture-modal-diagram-wrap {
+  position: relative;
+}
+
+.architecture-modal-inspector {
+  width: 18rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.architecture-inspector-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+
+.architecture-inspector-meta span {
+  padding: 0.36rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(132, 211, 198, 0.1);
+  border: 1px solid rgba(132, 211, 198, 0.18);
+  color: #eef7f5;
+  font-size: 0.8rem;
+}
+
+.architecture-node {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  font: inherit;
+}
+
+.architecture-node-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.38rem;
+}
+
+.architecture-node-icon,
+.architecture-node-category {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.architecture-node-icon {
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.architecture-node-category {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.architecture-node-title {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.architecture-node-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.7rem);
+  z-index: 30;
+  width: 16rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)),
+    rgba(23, 29, 42, 0.98);
+  color: #f7f1e8;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  transform: translate(-50%, 0.4rem);
+  transition: opacity 120ms ease, transform 120ms ease;
+  pointer-events: none;
+}
+
+.architecture-edge-tooltip-overlay {
+  bottom: auto;
+  z-index: 45;
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 0.45rem));
+}
+
+.architecture-node.active,
+.architecture-node:hover,
+.architecture-node:focus-visible {
+  z-index: 35;
+  outline: none;
+}
+
+.architecture-node.active .architecture-node-tooltip,
+.architecture-node:hover .architecture-node-tooltip,
+.architecture-node:focus-visible .architecture-node-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.architecture-tooltip-category {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--accent-2);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.architecture-node-tooltip p {
+  margin: 0;
+  color: #ecf1f8;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.architecture-node-input {
+  background: rgba(132, 211, 198, 0.12);
+  border-color: rgba(132, 211, 198, 0.42);
+  color: #effaf7;
+}
+
+.architecture-node-core {
+  background: rgba(255, 132, 80, 0.12);
+  border-color: rgba(255, 132, 80, 0.48);
+  color: #fff1ea;
+}
+
+.architecture-node-representation {
+  background: rgba(121, 158, 255, 0.12);
+  border-color: rgba(121, 158, 255, 0.42);
+  color: #eef2ff;
+}
+
+.architecture-node-output {
+  background: rgba(248, 225, 118, 0.12);
+  border-color: rgba(248, 225, 118, 0.38);
+  color: #fffbe3;
+}
+
+.architecture-node-support {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e8edf6;
+}
+
+.architecture-handle {
+  width: 0.35rem;
+  height: 0.35rem;
+  opacity: 0;
+  border: 0;
+  background: transparent;
+}
+
+.architecture-hover-topline {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+}
+
+.architecture-hover-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  height: 1.65rem;
+  padding: 0 0.38rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.architecture-hover-topline strong {
+  font-size: 0.9rem;
+}
+
+.architecture-hover-card p {
+  margin: 0;
+  color: #ecf1f8;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
 
 .detail-profile {
   display: grid;
@@ -950,6 +1344,19 @@ tbody tr:hover,
   .card-split {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .architecture-modal-body {
+    flex-direction: column;
+  }
+
+  .architecture-modal-body-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .architecture-modal-inspector {
+    width: 100%;
+    flex-basis: auto;
+  }
 }
 
 @media (max-width: 720px) {
@@ -990,6 +1397,15 @@ tbody tr:hover,
   .detail-profile-architecture,
   .detail-profile-wide {
     grid-column: span 1;
+  }
+
+  .architecture-panel,
+  .architecture-modal {
+    padding: 0.9rem;
+  }
+
+  .architecture-canvas.compact {
+    min-height: 16rem;
   }
 
   .section-heading {
