@@ -53,8 +53,8 @@ LD_LIBRARY_PATH=/home/chanyoungs/projects/mtmc/.playwright-libs/extracted/usr/li
 
 This repo includes a GitHub Actions workflow that builds and deploys the app to GitHub Pages from the `main` branch.
 
-Expected Pages URL:
+Pages URL:
 
-`https://chanyoungs.github.io/mtmc-papers-study/`
+https://chanyoungs.github.io/mtmc-papers-study
 
 For deployment to work, set the repository Pages source to `GitHub Actions` in the GitHub repository settings.

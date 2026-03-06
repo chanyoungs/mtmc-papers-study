@@ -348,7 +348,7 @@ function App() {
 
           <div className="map-caption">
             <p>
-              The graph is the main view again. Hover a node to preview its richer card, and click a node to
+              Hover a node to preview its richer card, and click a node to
               pin its full explanation in the selected-paper panel.
             </p>
           </div>
