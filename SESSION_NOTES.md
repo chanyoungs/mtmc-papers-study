@@ -8,7 +8,7 @@ The repo contains a local Vite + React + TypeScript survey app for MTMC paper re
 
 Main areas already implemented:
 
-- legacy relationship graph with hover preview and click-to-select behavior
+- relationship graph with hover preview and click-to-select behavior
 - selected paper section with:
   - high-level architecture diagram
   - model metadata
@@ -22,56 +22,61 @@ Main areas already implemented:
 
 ## Important current layout
 
-The selected-paper panel is no longer side-by-side with the graph.
-
-It now sits below the legacy graph and spans full width.
-
-This was done because the architecture diagram had become too constrained in the narrow right column.
-
-Relevant CSS change:
-
+- The selected-paper panel sits below the relationship graph and spans full width.
+- This was done because the architecture diagram had become too constrained in the old narrow side column.
 - `src/styles.css`
-- `.panel-detail` now spans full grid width with the other full-width sections
+  `.panel-detail` spans full grid width with the other full-width sections.
 
 ## Architecture diagram status
 
-The diagram currently uses a custom React Flow node renderer with paper-specific specs from:
+The architecture diagram no longer uses React Flow.
 
-- `src/diagramSpecs.ts`
+Current implementation:
+
 - `src/components/ArchitectureDiagram.tsx`
+- `src/diagramSpecs.ts`
+- `src/styles.css`
 
-Important facts:
+Current behavior:
 
-- We tried multiple hover strategies.
-- React Flow event-layer hover was unreliable.
-- Current tooltip behavior is node-local tooltip content rendered inside the custom node.
-- The tooltip is expected to appear above the node on hover.
-- Edge rendering required hidden handles on custom nodes.
+- The panel uses `@antv/g6`.
+- Layout is driven by G6 `dagre`.
+- Nodes use HTML card rendering.
+- Edges use G6 polyline routing with labels.
+- Compact view is interactive too, not just expanded view.
+- Node hover updates the inspector and shows a node-local hover card.
+- Edge hover updates the inspector and shows a custom overlay card that matches the node hover card styling.
+- Edge explanations now live in `src/diagramSpecs.ts` via `DiagramEdgeSpec.detail`.
 
-Current diagram verification on clean server:
+Current known caveats:
 
-- compact hover tooltip visible from 5/5 tested points on the `Dynamic spatiotemporal GNN` node
-- compact edge count: `6`
-- compact edge label count: `6`
-- expanded diagram width: about `777px`
-- selected-paper panel width: about `1205px`
-- architecture panel width: about `1163px`
+- G6 works better here than React Flow did, but it adds a large build chunk.
+- If continuing this work, the next optimization target is lazy-loading the architecture diagram.
 
-## Known user-reported instability
+## Relationship graph status
 
-Even after internal verification, the user reported:
+The relationship graph has been refactored so width can increase without stretching node/label sizes.
 
-- hover only interacts when the mouse is on the point where the edge meets the node instead of anywhere on the node
-- expand sometimes appears empty
-- nodes felt too tight
+Current implementation:
 
-We addressed these repeatedly and verified them on a clean server, but this is still the highest-risk area in the app.
+- `src/components/LandscapeMapSection.tsx`
+- `src/data/papers.ts`
+- `src/styles.css`
 
-If the next session continues work here, assume the architecture diagram remains the most fragile part of the UI.
+Current behavior:
+
+- Lanes/connectors remain in an SVG background.
+- Paper nodes and their labels are fixed-size HTML overlays positioned over that background.
+- Lane bands and lane labels are also HTML overlays now, so they do not stretch.
+- The graph container is compact in height but spans the available width.
+
+If continuing this work:
+
+- The next likely tuning area is horizontal spacing in `src/data/papers.ts` (`x` positions) and connector path geometry in `src/components/LandscapeMapSection.tsx`.
 
 ## Clean dev server state
 
-At the end of the session, stale Vite instances were killed and a single clean server was restarted on:
+The dev server was restarted on:
 
 - `http://127.0.0.1:4173/`
 
@@ -97,45 +102,23 @@ Reason for `LD_LIBRARY_PATH`:
 
 ## Files worth checking first next session
 
-- `src/App.tsx`
 - `src/components/LandscapeMapSection.tsx`
-- `src/components/SelectedPaperPanel.tsx`
 - `src/components/ArchitectureDiagram.tsx`
 - `src/diagramSpecs.ts`
 - `src/styles.css`
+- `src/data/papers.ts`
 - `tests/app.spec.ts`
-- `README.md`
-- `.github/workflows/deploy-pages.yml`
 
-## Recent structural refactors
+## Wrap-up instruction
 
-`App.tsx` was previously very large and was split into modular components.
+When the user says to "wrap up":
 
-Survey helper content lives in:
-
-- `src/surveyContent.ts`
-
-Diagram specs were separated from the renderer into:
-
-- `src/diagramSpecs.ts`
-
-## Good next steps
-
-If continuing architecture-diagram work:
-
-1. Consider replacing React Flow entirely for this panel with a deterministic HTML/SVG renderer if user-reported instability continues.
-2. If keeping React Flow, add screenshot-based visual regression for:
-   - compact One Graph diagram
-   - expanded One Graph diagram
-3. Consider paper-specific compact layouts instead of sharing scaled-down expanded coordinates.
-4. Replace text badge icons like `GN`, `UG`, `LM` with small SVG glyphs if the interaction is stable enough.
-
-If continuing content/survey work:
-
-1. deepen paper metadata fidelity
-2. add direct links into local `papers/`
-3. improve architecture notes per paper
+- update `SESSION_NOTES.md` so the next agent gets the current state
+- remove completed tasks and stale notes that are no longer important for the next agent
 
 ## Current user intent at end of session
 
-The user asked to leave notes for the next clean agent session so work can resume without rebuilding context.
+The user is tuning presentation/layout details in two places:
+
+- the relationship graph footprint and spacing
+- architecture-diagram hover/edge behavior and visual polish
